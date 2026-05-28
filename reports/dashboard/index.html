@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Qlib Backtest Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    <script src="dashboard.js" defer></script>
+  </head>
+  <body data-theme="dark">
+    <!-- ─── TOP BAR ─── -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="top-bar-left">
+          <h1 class="top-title">回测结果 Dashboard</h1>
+          <span id="dateRange" class="pill">日期范围未知</span>
+          <span id="benchmarkNotice" class="pill warning-pill">未设置基准</span>
+          <span id="loadStatus" class="status-text">正在准备演示数据。</span>
+        </div>
+        <div class="top-bar-right">
+          <div class="benchmark-control" id="benchmarkControl">
+            <button id="benchmarkToggle" class="ctrl-btn" type="button" aria-expanded="false" aria-controls="benchmarkMenu">
+              <span>基准选择</span>
+              <strong id="benchmarkSummary">未设置基准</strong>
+            </button>
+            <div id="benchmarkMenu" class="benchmark-menu hidden" role="menu" aria-label="多基准选择"></div>
+          </div>
+          <div class="btn-group">
+            <button id="themeToggle" class="ctrl-btn compact" type="button">浅色</button>
+            <button id="exportCsv" class="ctrl-btn compact" type="button">CSV</button>
+            <button id="exportSnapshot" class="ctrl-btn compact" type="button">快照</button>
+            <button id="exportConfig" class="ctrl-btn compact" type="button">配置</button>
+            <a class="ctrl-link compact" href="query.html">持仓查询</a>
+            <label class="file-label" for="jsonFile">
+              <span>加载</span>
+              <input id="jsonFile" type="file" accept=".json,application/json">
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ─── FILTER BAR ─── -->
+      <section class="filter-bar" aria-label="日期范围筛选">
+        <div class="filter-body" id="filterBody">
+          <label>开始<input id="startDate" type="date"></label>
+          <label>结束<input id="endDate" type="date"></label>
+          <div class="quick-ranges">
+            <button type="button" data-range="all">全部</button>
+            <button type="button" data-range="1y">1年</button>
+            <button type="button" data-range="6m">6月</button>
+            <button type="button" data-range="3m">3月</button>
+            <button type="button" data-range="60d">60日</button>
+          </div>
+          <label class="sma-label">均线<select id="smaSelect"><option value="5">SMA5</option><option value="20">SMA20</option></select></label>
+          <label class="window-label">Sharpe窗口<input id="rollingWindow" type="number" min="5" max="252" step="1" value="20"></label>
+        </div>
+      </section>
+
+      <!-- ─── KPI ─── -->
+      <section class="section-card kpi-section-card">
+        <div class="section-heading">
+          <h2>全维度指标体系</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="kpiBody">折叠</button>
+        </div>
+        <div id="kpiBody" class="panel-body kpi-body"></div>
+      </section>
+
+      <!-- ─── EQUITY + BENCHMARK ─── -->
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>净值曲线与基准对比</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="equityBody">折叠</button>
+        </div>
+        <div id="equityBody" class="panel-body">
+          <div id="equityChart" class="chart-frame"></div>
+        </div>
+      </section>
+
+      <!-- ─── EXCESS RETURN ─── -->
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>超额收益曲线</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="excessBody">折叠</button>
+        </div>
+        <div id="excessBody" class="panel-body">
+          <div id="excessChart" class="chart-frame"></div>
+        </div>
+      </section>
+
+      <!-- ─── DAILY RETURN ─── -->
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>日收益与仓位</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="dailyBody">折叠</button>
+        </div>
+        <div id="dailyBody" class="panel-body">
+          <div id="dailyReturnChart" class="chart-frame"></div>
+        </div>
+      </section>
+
+      <!-- ─── TOP20 CONTRIBUTION ─── -->
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>Top20 个股累计收益贡献</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="contributionBody">折叠</button>
+        </div>
+        <div id="contributionBody" class="panel-body">
+          <div id="contributionChart" class="chart-frame contribution-frame"></div>
+        </div>
+      </section>
+
+      <!-- ─── MONTHLY + ROLLING GRID ─── -->
+      <div class="chart-pair">
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>月度收益热力图</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="heatmapBody">折叠</button>
+          </div>
+          <div id="heatmapBody" class="panel-body">
+            <div id="monthlyHeatmap" class="chart-frame"></div>
+          </div>
+        </section>
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>滚动 Sharpe</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="rollingSharpeBody">折叠</button>
+          </div>
+          <div id="rollingSharpeBody" class="panel-body">
+            <div id="rollingSharpeChart" class="chart-frame"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="chart-pair">
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>滚动最大回撤</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="rollingDrawdownBody">折叠</button>
+          </div>
+          <div id="rollingDrawdownBody" class="panel-body">
+            <div id="rollingDrawdownChart" class="chart-frame"></div>
+          </div>
+        </section>
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>收益分布直方图</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="histogramBody">折叠</button>
+          </div>
+          <div id="histogramBody" class="panel-body">
+            <div id="histogramChart" class="chart-frame"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>累计收益贡献 Top20</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="contributionBody">折叠</button>
+        </div>
+        <div id="contributionBody" class="panel-body">
+          <div id="contributionChart" class="chart-frame"></div>
+        </div>
+      </section>
+
+      <!-- ─── QQ + CONFIG + NOTES ─── -->
+      <div class="chart-pair">
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>QQ 图</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="qqBody">折叠</button>
+          </div>
+          <div id="qqBody" class="panel-body">
+            <div id="qqChart" class="chart-frame"></div>
+          </div>
+        </section>
+        <section class="section-card">
+          <div class="section-heading">
+            <h2>配置信息</h2>
+            <button class="panel-toggle" type="button" data-collapse-target="configBody">折叠</button>
+          </div>
+          <div id="configBody" class="panel-body">
+            <dl id="configPanel" class="config-list"></dl>
+          </div>
+        </section>
+      </div>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <h2>研究备注</h2>
+          <button class="panel-toggle" type="button" data-collapse-target="notesBody">折叠</button>
+        </div>
+        <div id="notesBody" class="panel-body">
+          <div id="notesPanel" class="notes-panel"></div>
+        </div>
+      </section>
+
+      <!-- ─── DATE QUERY PANEL ─── -->
+      <div class="query-float" id="queryFloat">
+        <div class="query-header">
+          <span>查询交易日</span>
+          <button id="queryToggle" type="button" aria-label="切换查询面板">&times;</button>
+        </div>
+        <div class="query-body" id="queryBody">
+          <label>
+            <span>日期</span>
+            <input id="queryDate" type="date">
+          </label>
+          <div class="query-actions">
+            <button id="queryPrev" type="button">上一交易日</button>
+            <button id="queryBtn" type="button">查询</button>
+            <button id="queryNext" type="button">下一交易日</button>
+          </div>
+          <div class="query-hint">支持非交易日，将自动定位最近交易日</div>
+          <div id="queryResult" class="query-result"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ─── MODAL ─── -->
+    <div id="dateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <button id="modalClose" class="modal-close" type="button" aria-label="关闭">&times;</button>
+        <h2 id="modalTitle">日期详情</h2>
+        <div id="modalContent" class="modal-content"></div>
+      </div>
+    </div>
+  </body>
+</html>

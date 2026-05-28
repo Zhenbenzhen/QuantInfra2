@@ -1,0 +1,49 @@
+# Environment
+.env
+.venv/
+.venv312/
+.envs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# Data files
+data/raw/
+data/normalized/
+data/qlib_ready/
+*.csv
+*.pkl
+*.hd5
+
+# Qlib MLflow experiments
+mlruns/
+
+# Generated run output
+runs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Qlib generated
+qlib/VERSION.txt
+qlib/data/_libs/expanding.cpp
+qlib/data/_libs/rolling.cpp
+qlib/_version.py

@@ -1,0 +1,63 @@
+/* Qlib standalone query page */
+:root {
+  --bg-base: #0d1117;
+  --bg-surface: #161b22;
+  --bg-elevated: #1c2333;
+  --bg-input: #0d1117;
+  --border: rgba(139, 148, 158, 0.18);
+  --border-strong: rgba(139, 148, 158, 0.32);
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --text-subtle: #6e7681;
+  --green: #3fb950;
+  --red: #f85149;
+  --gold: #d29922;
+  --blue: #58a6ff;
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Noto Sans, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--bg-base); font: 14px/1.5 var(--font); }
+button, input { font: inherit; }
+a { color: var(--blue); text-decoration: none; }
+.top-bar { position: sticky; top: 0; z-index: 10; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
+.top-bar-inner { max-width: 1280px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.1rem; }
+p { margin: 0.1rem 0 0; color: var(--text-muted); font-size: 0.82rem; }
+.top-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.ctrl-link, .query-controls button, .import-controls button { display: inline-flex; align-items: center; height: 1.9rem; padding: 0 0.7rem; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.ctrl-link:hover, .query-controls button:hover, .import-controls button:hover { border-color: var(--border-strong); }
+.status-text { color: var(--text-muted); font-size: 0.78rem; }
+.status-text.is-success { color: var(--green); }
+.status-text.is-error { color: var(--red); }
+.main-content { max-width: 1280px; margin: 0 auto; padding: 1rem; display: grid; gap: 0.75rem; }
+.section-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.section-heading { min-height: 2.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+.section-heading h2 { margin: 0; font-size: 0.9rem; }
+.muted { color: var(--text-muted); font-size: 0.78rem; }
+.query-controls { padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.query-controls label { display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); }
+.query-controls input { height: 1.9rem; padding: 0 0.5rem; color: var(--text); background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius); outline: none; }
+.query-controls input:focus { border-color: var(--blue); }
+.import-controls { padding: 0 1rem 0.75rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.import-controls label { display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); }
+.import-controls input { max-width: 13rem; color: var(--text-muted); font-size: 0.76rem; }
+.table-wrap { overflow: auto; max-height: 22rem; }
+.holdings-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.holdings-table th, .holdings-table td { padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.holdings-table th:first-child, .holdings-table td:first-child { text-align: left; }
+.holdings-table th { position: sticky; top: 0; background: var(--bg-elevated); color: var(--text-muted); font-weight: 600; z-index: 1; }
+.symbol-btn { color: var(--blue); background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-mono); }
+.symbol-btn:hover { text-decoration: underline; }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+.empty-row { color: var(--text-subtle); text-align: center !important; padding: 1rem !important; }
+.stock-chart { width: 100%; height: clamp(34rem, 72vh, 48rem); }
+@media (max-width: 720px) {
+  .top-bar-inner { align-items: stretch; }
+  .query-controls, .import-controls { align-items: stretch; flex-direction: column; }
+  .query-controls label, .query-controls button, .import-controls label, .import-controls button { width: 100%; justify-content: center; }
+  .stock-chart { height: 36rem; }
+}

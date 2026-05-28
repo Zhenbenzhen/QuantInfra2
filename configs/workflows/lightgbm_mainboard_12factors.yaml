@@ -1,0 +1,85 @@
+# =============================================================================
+# LightGBM + Alpha158 A-Share Main-Board workflow
+# =============================================================================
+# Model: Qlib built-in LGBModel (qlib.contrib.model.gbdt.LGBModel)
+# Data:  qlib_data/tushare_data (Tushare binary provider, $vwap derived)
+# Universe: main_board (custom instrument registered in provider)
+# Factors: Qlib built-in Alpha158 (158 expressions)
+# =============================================================================
+
+qlib_init:
+    provider_uri: "../qlib_data/tushare_data"
+    region: cn
+
+market: &market main_board
+benchmark: &benchmark none
+
+port_analysis_config: &port_analysis_config
+    strategy:
+        class: TopkDropoutStrategy
+        module_path: qlib.contrib.strategy
+        kwargs:
+            signal: <PRED>
+            topk: 20
+            n_drop: 10
+    executor:
+        class: SimulatorExecutor
+        module_path: qlib.backtest.executor
+        kwargs:
+            time_per_step: day
+            generate_portfolio_metrics: True
+    backtest:
+        start_time: 2025-01-01
+        end_time: 2026-05-22
+        account: 200000
+        benchmark: *benchmark
+        exchange_kwargs:
+            limit_threshold: 0.095
+            deal_price: close
+            open_cost: 0.0003
+            close_cost: 0.0003
+            min_cost: 5
+            impact_cost: 0.003
+
+task:
+    model:
+        class: LGBModel
+        module_path: qlib.contrib.model.gbdt
+        kwargs:
+            loss: mse
+            num_leaves: 64
+            learning_rate: 0.1
+            early_stopping_rounds: 50
+
+    dataset:
+        class: DatasetH
+        module_path: qlib.data.dataset
+        kwargs:
+            handler:
+                class: Alpha158
+                module_path: qlib.contrib.data.handler
+                kwargs:
+                    instruments: *market
+                    start_time: 2023-01-01
+                    end_time: 2026-05-22
+                    label: [["Ref($close, -2)/$close - 1"], ["LABEL_R1D"]]
+            segments:
+                train: [2023-01-01, 2023-12-31]
+                valid: [2024-01-01, 2024-12-31]
+                test:  [2025-01-01, 2026-05-22]
+
+    record:
+        - class: SignalRecord
+          module_path: qlib.workflow.record_temp
+          kwargs:
+            model: <MODEL>
+            dataset: <DATASET>
+        - class: SigAnaRecord
+          module_path: qlib.workflow.record_temp
+          kwargs:
+            ana_long_short: False
+            ann_scaler: 252
+        - class: PortAnaRecord
+          module_path: qlib.workflow.record_temp
+          kwargs:
+            config: *port_analysis_config

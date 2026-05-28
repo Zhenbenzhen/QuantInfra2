@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Qlib 持仓查询</title>
+    <link rel="stylesheet" href="query.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="query.js" defer></script>
+  </head>
+  <body>
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div>
+          <h1>持仓与个股 K 线查询</h1>
+          <p>离线读取回测 JSON/CSV，支持非交易日自动定位最近持仓日。</p>
+        </div>
+        <div class="top-actions">
+          <a class="ctrl-link" href="index.html">返回 Dashboard</a>
+          <span id="loadStatus" class="status-text">正在加载数据...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="section-card query-panel">
+        <div class="section-heading">
+          <h2>查询条件</h2>
+          <span id="dataSummary" class="muted">等待数据</span>
+        </div>
+        <div class="query-controls">
+          <label>查询日期<input id="queryDate" type="date"></label>
+          <button id="queryBtn" type="button">查询最近交易日</button>
+          <button id="prevDate" type="button">上一交易日</button>
+          <button id="nextDate" type="button">下一交易日</button>
+          <span id="nearestNotice" class="muted"></span>
+        </div>
+        <div class="import-controls">
+          <label>导入 JSON<input id="jsonFile" type="file" accept=".json,application/json"></label>
+          <label>导入持仓 CSV<input id="holdingsFile" type="file" accept=".csv,text/csv"></label>
+          <label>导入成交 CSV<input id="tradesFile" type="file" accept=".csv,text/csv"></label>
+          <button id="importBtn" type="button">读取本地文件</button>
+        </div>
+      </section>
+
+      <section class="section-card holdings-card">
+        <div class="section-heading">
+          <h2>当日持仓</h2>
+          <span id="holdingsCount" class="muted">0 条</span>
+        </div>
+        <div class="table-wrap">
+          <table class="holdings-table">
+            <thead>
+              <tr>
+                <th>symbol</th>
+                <th>amount</th>
+                <th>market_value</th>
+                <th>weight</th>
+                <th>day return</th>
+                <th>cumulative pnl since buy</th>
+              </tr>
+            </thead>
+            <tbody id="holdingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card stock-card">
+        <div class="section-heading">
+          <h2 id="chartTitle">个股 K 线</h2>
+          <span class="muted">K 线 +/-60 交易日，含买卖点、MACD、RSI(14)</span>
+        </div>
+        <div id="stockChart" class="stock-chart"></div>
+      </section>
+    </main>
+  </body>
+</html>
